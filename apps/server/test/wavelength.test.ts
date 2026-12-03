@@ -3,7 +3,7 @@ import { wavelength, type WavelengthState } from '../src/activities/wavelength'
 import { ActivityError, type Actor } from '../src/activities/types'
 
 const ids = ['h', 'a', 'b']
-const ctx = { activeIds: ids }
+const ctx = { roomCode: 'FRI-TEST', activeIds: ids }
 const host: Actor = { id: 'h', isHost: true, spectator: false }
 const actorById = (id: string): Actor => ({ id, isHost: id === 'h', spectator: false })
 
@@ -13,7 +13,7 @@ function fresh(): WavelengthState {
 
 describe('wavelength', () => {
   it('needs 3+ players and schedules one round per player', () => {
-    expect(() => wavelength.create({ type: 'wavelength' }, { activeIds: ['a', 'b'] })).toThrow(
+    expect(() => wavelength.create({ type: 'wavelength' }, { roomCode: 'FRI-TEST', activeIds: ['a', 'b'] })).toThrow(
       ActivityError,
     )
     const state = fresh()

@@ -3,7 +3,7 @@ import { undercover, type UndercoverState } from '../src/activities/undercover'
 import { ActivityError, type Actor } from '../src/activities/types'
 
 const ids = ['h', 'a', 'b', 'c', 'd']
-const ctx = { activeIds: ids }
+const ctx = { roomCode: 'FRI-TEST', activeIds: ids }
 const host: Actor = { id: 'h', isHost: true, spectator: false }
 const actorById = (id: string): Actor => ({ id, isHost: id === 'h', spectator: false })
 
@@ -13,14 +13,14 @@ function fresh(): UndercoverState {
 
 describe('undercover', () => {
   it('needs 4+ players and deals 1 imposter for a small group', () => {
-    expect(() => undercover.create({ type: 'undercover' }, { activeIds: ['a', 'b', 'c'] })).toThrow(
+    expect(() => undercover.create({ type: 'undercover' }, { roomCode: 'FRI-TEST', activeIds: ['a', 'b', 'c'] })).toThrow(
       ActivityError,
     )
     const state = fresh()
     expect(state.imposterIds.size).toBe(1)
     const big = undercover.create(
       { type: 'undercover' },
-      { activeIds: Array.from({ length: 14 }, (_, i) => `p${i}`) },
+      { roomCode: 'FRI-TEST', activeIds: Array.from({ length: 14 }, (_, i) => `p${i}`) },
     )
     expect(big.imposterIds.size).toBe(3)
   })

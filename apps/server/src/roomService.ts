@@ -164,9 +164,7 @@ export class RoomService {
         const before = room.participants.length
         room.participants = room.participants.filter(
           (p) =>
-            p.connected ||
-            p.disconnectedAt === null ||
-            now - p.disconnectedAt <= this.opts.graceMs,
+            p.connected || p.disconnectedAt === null || now - p.disconnectedAt <= this.opts.graceMs,
         )
         if (room.participants.length !== before) {
           this.promoteFallbackHost(room)
@@ -178,9 +176,7 @@ export class RoomService {
         room.participants.length === 0 ||
         room.participants.every(
           (p) =>
-            !p.connected &&
-            p.disconnectedAt !== null &&
-            now - p.disconnectedAt > this.opts.graceMs,
+            !p.connected && p.disconnectedAt !== null && now - p.disconnectedAt > this.opts.graceMs,
         )
       const expired = now - room.lastTouchedAt > this.opts.roomTtlMs
       if (allGone || expired) {
@@ -197,7 +193,10 @@ export class RoomService {
   // ---------- Activities ----------
 
   activityCtx(room: Room): ActivityCtx {
-    return { activeIds: room.participants.filter((p) => !p.spectator).map((p) => p.id) }
+    return {
+      roomCode: room.code,
+      activeIds: room.participants.filter((p) => !p.spectator).map((p) => p.id),
+    }
   }
 
   private actor(room: Room, participantId: string): Actor {
@@ -220,7 +219,12 @@ export class RoomService {
     if (!room.activity) throw new RoomError('No activity is running')
     const def = activityRegistry[room.activity.type]
     try {
-      def.action(room.activity.state as never, action, this.actor(room, byId), this.activityCtx(room))
+      def.action(
+        room.activity.state as never,
+        action,
+        this.actor(room, byId),
+        this.activityCtx(room),
+      )
     } catch (err) {
       if (err instanceof ActivityError) throw new RoomError(err.message)
       throw err

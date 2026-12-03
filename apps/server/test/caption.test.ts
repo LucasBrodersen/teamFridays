@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { caption, type CaptionState } from '../src/activities/caption'
 import { ActivityError, type Actor } from '../src/activities/types'
 
-const ctx = { activeIds: ['h', 'a', 'b', 'c', 'd'] }
+const ctx = { roomCode: 'FRI-TEST', activeIds: ['h', 'a', 'b', 'c', 'd'] }
 const host: Actor = { id: 'h', isHost: true, spectator: false }
 const actors: Actor[] = [
   host,

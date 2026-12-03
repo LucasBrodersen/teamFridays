@@ -3,7 +3,7 @@ import { TERRITORY } from '@team-fridays/shared'
 import { territory, type TerritoryState } from '../src/activities/territory'
 import { ActivityError, type Actor } from '../src/activities/types'
 
-const ctx = { activeIds: ['h', 'a'] }
+const ctx = { roomCode: 'FRI-TEST', activeIds: ['h', 'a'] }
 const host: Actor = { id: 'h', isHost: true, spectator: false }
 const ana: Actor = { id: 'a', isHost: false, spectator: false }
 

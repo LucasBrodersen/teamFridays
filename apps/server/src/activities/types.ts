@@ -1,4 +1,9 @@
-import type { ActivityAction, ActivityConfig, ActivityType, ActivityView } from '@team-fridays/shared'
+import type {
+  ActivityAction,
+  ActivityConfig,
+  ActivityType,
+  ActivityView,
+} from '@team-fridays/shared'
 
 export interface Actor {
   id: string
@@ -7,6 +12,7 @@ export interface Actor {
 }
 
 export interface ActivityCtx {
+  roomCode: string
   /** Ids of participants who may interact (spectators excluded). */
   activeIds: string[]
 }

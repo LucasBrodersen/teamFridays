@@ -422,12 +422,12 @@ export interface BabyPhotosView {
   type: 'baby-photos'
   phase: 'collecting' | 'guessing' | 'revealed' | 'results'
   submittedIds: string[]
-  /** Your own upload, echoed back for the preview; never anyone else's. */
+  /** URL of your own upload, for the preview; never anyone else's. */
   yourPhoto: string | null
   round: {
     number: number
     total: number
-    /** The photo on display (data URL) — its owner stays hidden until the reveal. */
+    /** URL of the photo on display — its owner stays hidden until the reveal. */
     photo: string
     /** Who to suspect: every active participant, shuffled. */
     options: string[]

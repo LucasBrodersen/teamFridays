@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { thisOrThat, type ThisOrThatState } from '../src/activities/thisOrThat'
 import { ActivityError, type Actor } from '../src/activities/types'
 
-const ctx = { activeIds: ['h', 'a', 'b'] }
+const ctx = { roomCode: 'FRI-TEST', activeIds: ['h', 'a', 'b'] }
 const host: Actor = { id: 'h', isHost: true, spectator: false }
 const ana: Actor = { id: 'a', isHost: false, spectator: false }
 const ben: Actor = { id: 'b', isHost: false, spectator: false }

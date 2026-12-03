@@ -18,6 +18,7 @@ import {
   type ServerToClientEvents,
 } from '@team-fridays/shared'
 import { z } from 'zod'
+import { findPhoto, type BabyPhotosState } from './activities/babyPhotos'
 import { activityRegistry } from './activities/registry'
 import { config } from './config'
 import { RoomService } from './roomService'
@@ -279,6 +280,24 @@ setInterval(() => {
   for (const code of closedCodes) closeRoomSockets(code)
   for (const room of changed) broadcast(room)
 }, config.sweepIntervalMs)
+
+// Baby photos are fetched by URL rather than embedded in snapshots. Tokens are
+// random and only appear in a view once that photo is on display, so the URL
+// itself is the access control; the response is private-cacheable per client.
+app.get('/api/rooms/:code/photos/:token', (req, res) => {
+  const room = store.get(String(req.params.code).toUpperCase())
+  const photo =
+    room?.activity?.type === 'baby-photos'
+      ? findPhoto(room.activity.state as BabyPhotosState, String(req.params.token))
+      : undefined
+  if (!photo) {
+    res.status(404).end()
+    return
+  }
+  res.setHeader('Content-Type', photo.mime)
+  res.setHeader('Cache-Control', 'private, max-age=86400, immutable')
+  res.send(photo.bytes)
+})
 
 // In production the server also serves the built frontend (single process).
 const webDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../web/dist')

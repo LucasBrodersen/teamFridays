@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { whoseFact, type WhoseFactState } from '../src/activities/whoseFact'
 import { ActivityError, type Actor } from '../src/activities/types'
 
-const ctx = { activeIds: ['h', 'a', 'b'] }
+const ctx = { roomCode: 'FRI-TEST', activeIds: ['h', 'a', 'b'] }
 const host: Actor = { id: 'h', isHost: true, spectator: false }
 const ana: Actor = { id: 'a', isHost: false, spectator: false }
 const ben: Actor = { id: 'b', isHost: false, spectator: false }
@@ -32,7 +32,7 @@ describe('whose fact is this', () => {
   })
 
   it('offers every active participant as a suspect, reshuffled each round', () => {
-    const bigCtx = { activeIds: ['h', 'a', 'b', 'c', 'd', 'e', 'f', 'g'] }
+    const bigCtx = { roomCode: 'FRI-TEST', activeIds: ['h', 'a', 'b', 'c', 'd', 'e', 'f', 'g'] }
     const state = whoseFact.create({ type: 'whose-fact' }, bigCtx)
     for (const id of bigCtx.activeIds)
       whoseFact.action(

@@ -3,7 +3,7 @@ import { TENNIS } from '@team-fridays/shared'
 import { tennis, type TennisState } from '../src/activities/tennis'
 import { ActivityError, type Actor } from '../src/activities/types'
 
-const ctx = { activeIds: ['h', 'a'] }
+const ctx = { roomCode: 'FRI-TEST', activeIds: ['h', 'a'] }
 const host: Actor = { id: 'h', isHost: true, spectator: false }
 const actorById = (id: string): Actor => ({ id, isHost: id === 'h', spectator: false })
 
@@ -26,8 +26,8 @@ function server(state: TennisState) {
 
 describe('tennis setup', () => {
   it('needs 2+ players and drafts at most 4 onto the court', () => {
-    expect(() => tennis.create({ type: 'tennis' }, { activeIds: ['x'] })).toThrow(ActivityError)
-    const big = { activeIds: ['h', 'a', 'b', 'c', 'd', 'e', 'f'] }
+    expect(() => tennis.create({ type: 'tennis' }, { roomCode: 'FRI-TEST', activeIds: ['x'] })).toThrow(ActivityError)
+    const big = { roomCode: 'FRI-TEST', activeIds: ['h', 'a', 'b', 'c', 'd', 'e', 'f'] }
     const state = tennis.create({ type: 'tennis' }, big)
     expect(state.players.size).toBe(4)
     const teams = [...state.players.values()].map((p) => p.team)
@@ -36,7 +36,7 @@ describe('tennis setup', () => {
   })
 
   it('spectators in the room cannot move or hit', () => {
-    const big = { activeIds: ['h', 'a', 'b', 'c', 'd', 'e'] }
+    const big = { roomCode: 'FRI-TEST', activeIds: ['h', 'a', 'b', 'c', 'd', 'e'] }
     const state = playing(big)
     const benched = big.activeIds.find((id) => !state.players.has(id))!
     expect(() =>
@@ -157,7 +157,7 @@ describe('scoring', () => {
   })
 
   it('hands the serve to the other team after each game, rotating partners', () => {
-    const big = { activeIds: ['h', 'a', 'b', 'c'] }
+    const big = { roomCode: 'FRI-TEST', activeIds: ['h', 'a', 'b', 'c'] }
     const state = playing(big)
     const firstServer = server(state)
     const firstTeam = state.serveTeam

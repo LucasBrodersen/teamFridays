@@ -93,7 +93,8 @@ primitives live in `apps/web/src/components/ui/`.
 - No persistence: scores and kudos vanish when the room closes.
 - **Who's That Baby?** photos live in server memory for the room's lifetime
   only. The browser downsizes them to a ≤640px JPEG before upload (hard cap
-  `PHOTO_MAX_DATA_URL_LENGTH` in `packages/shared`), and each snapshot carries
-  just the current round's photo, so a vote costs roughly one photo per
-  connected participant on the wire.
+  `PHOTO_MAX_DATA_URL_LENGTH` in `packages/shared`). Snapshots only carry
+  photo URLs (`/api/rooms/:code/photos/:token`, random tokens, cacheable);
+  the bytes are fetched once per round, so votes stay cheap even with 15+
+  people.
 - Deployment is intentionally deferred until the app is validated locally.

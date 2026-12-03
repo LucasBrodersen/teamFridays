@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import type { ActivityAction, ActivityConfig, BabyPhotosView } from '@team-fridays/shared'
 import {
   ActivityError,
@@ -9,10 +10,17 @@ import {
   type Actor,
 } from './types'
 
+export interface StoredPhoto {
+  /** Unguessable id used in the photo URL; never derived from the owner. */
+  token: string
+  mime: string
+  bytes: Buffer
+}
+
 export interface BabyPhotosState {
   phase: 'collecting' | 'guessing' | 'revealed' | 'results'
-  /** ownerId -> data URL of their childhood photo. */
-  photos: Map<string, string>
+  /** ownerId -> their childhood photo, decoded once on upload. */
+  photos: Map<string, StoredPhoto>
   order: string[]
   currentIndex: number
   /** Suspect choices for the current round: every active participant, shuffled. */
@@ -30,6 +38,30 @@ function currentOwnerId(state: BabyPhotosState): string {
 
 function rollOptions(state: BabyPhotosState, ctx: ActivityCtx): void {
   state.options = state.order[state.currentIndex] ? shuffle([...ctx.activeIds]) : []
+}
+
+function decodeDataUrl(dataUrl: string): StoredPhoto {
+  const match = /^data:(image\/[a-z]+);base64,(.+)$/.exec(dataUrl)
+  if (!match) throw new ActivityError('Not a valid image')
+  return {
+    token: randomBytes(16).toString('hex'),
+    mime: match[1] as string,
+    bytes: Buffer.from(match[2] as string, 'base64'),
+  }
+}
+
+/**
+ * Photos are served over HTTP (cacheable, fetched once per round) instead of
+ * being embedded in every snapshot: a 15-person room would otherwise push
+ * hundreds of kilobytes to every client on every single vote.
+ */
+export function photoUrl(ctx: ActivityCtx, photo: StoredPhoto): string {
+  return `/api/rooms/${ctx.roomCode}/photos/${photo.token}`
+}
+
+export function findPhoto(state: BabyPhotosState, token: string): StoredPhoto | undefined {
+  for (const photo of state.photos.values()) if (photo.token === token) return photo
+  return undefined
 }
 
 export const babyPhotos: ActivityDefinition<BabyPhotosState, BabyPhotosView> = {
@@ -54,7 +86,7 @@ export const babyPhotos: ActivityDefinition<BabyPhotosState, BabyPhotosView> = {
         requireActive(actor, ctx)
         if (state.phase !== 'collecting')
           throw new ActivityError('Photos are closed — the game has started')
-        state.photos.set(actor.id, action.photo)
+        state.photos.set(actor.id, decodeDataUrl(action.photo))
         return
       case 'baby-photos/start':
         requireHost(actor)
@@ -108,13 +140,15 @@ export const babyPhotos: ActivityDefinition<BabyPhotosState, BabyPhotosView> = {
       // Only during collection: the preview of your own upload. Once the game
       // runs, photos are only exposed through the current round / final gallery.
       yourPhoto:
-        state.phase === 'collecting' && viewerId ? (state.photos.get(viewerId) ?? null) : null,
+        state.phase === 'collecting' && viewerId && state.photos.has(viewerId)
+          ? photoUrl(ctx, state.photos.get(viewerId) as StoredPhoto)
+          : null,
       round:
         inRound && owner
           ? {
               number: state.currentIndex + 1,
               total: state.order.length,
-              photo: state.photos.get(owner) ?? '',
+              photo: photoUrl(ctx, state.photos.get(owner) as StoredPhoto),
               options: [...state.options],
               youAreOwner: viewerId === owner,
               votedIds: [...state.votes.keys()],
@@ -149,7 +183,7 @@ export const babyPhotos: ActivityDefinition<BabyPhotosState, BabyPhotosView> = {
         state.phase === 'results'
           ? state.order.map((participantId) => ({
               participantId,
-              photo: state.photos.get(participantId) ?? '',
+              photo: photoUrl(ctx, state.photos.get(participantId) as StoredPhoto),
             }))
           : null,
     }

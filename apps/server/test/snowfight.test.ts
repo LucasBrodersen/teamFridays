@@ -3,7 +3,7 @@ import { SNOWFIGHT } from '@team-fridays/shared'
 import { snowfight, type SnowfightState } from '../src/activities/snowfight'
 import { ActivityError, type Actor } from '../src/activities/types'
 
-const ctx = { activeIds: ['a', 'b', 'c', 'd'] }
+const ctx = { roomCode: 'FRI-TEST', activeIds: ['a', 'b', 'c', 'd'] }
 const host: Actor = { id: 'a', isHost: true, spectator: false }
 const bob: Actor = { id: 'b', isHost: false, spectator: false }
 const late: Actor = { id: 'x', isHost: false, spectator: true }
@@ -42,7 +42,7 @@ describe('snowfight setup', () => {
   })
 
   it('requires at least 2 players', () => {
-    expect(() => fresh({ activeIds: ['a'] })).toThrow(ActivityError)
+    expect(() => fresh({ roomCode: 'FRI-TEST', activeIds: ['a'] })).toThrow(ActivityError)
   })
 
   it('blocks spectators from acting', () => {
@@ -99,7 +99,7 @@ describe('snowballs', () => {
   })
 
   it('freezes a player at 0 hp and finishes when a team is wiped', () => {
-    const state = begin(fresh({ activeIds: ['a', 'b'] }))
+    const state = begin(fresh({ roomCode: 'FRI-TEST', activeIds: ['a', 'b'] }))
     const a = player(state, 'a')
     const b = player(state, 'b')
     a.x = 100
