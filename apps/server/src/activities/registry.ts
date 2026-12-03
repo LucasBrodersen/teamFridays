@@ -1,5 +1,6 @@
 import type { ActivityType } from '@team-fridays/shared'
 import type { ActivityDefinition } from './types'
+import { babyPhotos } from './babyPhotos'
 import { caption } from './caption'
 import { herd } from './herd'
 import { howMany } from './howMany'
@@ -28,4 +29,5 @@ export const activityRegistry: Record<ActivityType, ActivityDefinition<never>> =
   wavelength: wavelength as ActivityDefinition<never>,
   territory: territory as ActivityDefinition<never>,
   tennis: tennis as ActivityDefinition<never>,
+  'baby-photos': babyPhotos as ActivityDefinition<never>,
 }

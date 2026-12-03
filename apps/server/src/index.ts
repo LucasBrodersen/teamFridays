@@ -9,6 +9,7 @@ import {
   activityConfigSchema,
   createRoomSchema,
   joinRoomSchema,
+  PHOTO_MAX_DATA_URL_LENGTH,
   reactionSchema,
   rejoinRoomSchema,
   transferHostSchema,
@@ -35,7 +36,11 @@ const app = express()
 const httpServer = createServer(app)
 const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<never, never>, SocketData>(
   httpServer,
-  { cors: { origin: config.corsOrigin } },
+  {
+    cors: { origin: config.corsOrigin },
+    // Baby-photo uploads travel as data URLs inside activity actions.
+    maxHttpBufferSize: 2 * PHOTO_MAX_DATA_URL_LENGTH,
+  },
 )
 
 const store = new InMemoryRoomStore()

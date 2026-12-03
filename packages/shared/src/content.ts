@@ -44,6 +44,7 @@ export const ACTIVITY_PLAYER_GUIDE: Record<ActivityType, ActivityPlayerGuide> = 
     best: [2, 4],
     tooManyNote: 'Four play per match, drawn at random — everyone else watches. Rematches redraw the court.',
   },
+  'baby-photos': { label: '3+ players', best: [3, null] },
 }
 
 export const ICEBREAKER_QUESTIONS: string[] = [

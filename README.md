@@ -1,10 +1,10 @@
 # Team Fridays
 
 A real-time web app for informal Friday team meetings — no accounts, no
-database, just a room code. Eleven activities: Icebreaker Question, This or
-That, Two Truths and a Lie, How Many of Us?, Whose Fact Is This?, Herd
-Mentality, Caption Battle, Undercover, Wavelength, Snowball Fight, and
-Territory Paint.
+database, just a room code. Thirteen activities: Icebreaker Question, This or
+That, Two Truths and a Lie, How Many of Us?, Whose Fact Is This?, Who's That
+Baby?, Herd Mentality, Caption Battle, Undercover, Wavelength, Snowball Fight,
+Territory Paint, and Tennis.
 
 ## Run locally
 
@@ -91,4 +91,9 @@ primitives live in `apps/web/src/components/ui/`.
 - Single server instance only (no Socket.IO adapter/sticky sessions).
 - Late joiners spectate the current activity and participate from the next one.
 - No persistence: scores and kudos vanish when the room closes.
+- **Who's That Baby?** photos live in server memory for the room's lifetime
+  only. The browser downsizes them to a ≤640px JPEG before upload (hard cap
+  `PHOTO_MAX_DATA_URL_LENGTH` in `packages/shared`), and each snapshot carries
+  just the current round's photo, so a vote costs roughly one photo per
+  connected participant on the wire.
 - Deployment is intentionally deferred until the app is validated locally.

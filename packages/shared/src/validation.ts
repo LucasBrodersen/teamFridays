@@ -3,6 +3,7 @@ import {
   ANSWER_MAX_LENGTH,
   NAME_MAX_LENGTH,
   OPTION_MAX_LENGTH,
+  PHOTO_MAX_DATA_URL_LENGTH,
   QUESTION_MAX_LENGTH,
   REACTION_EMOJIS,
   ROOM_CODE_REGEX,
@@ -48,10 +49,16 @@ export const activityConfigSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('wavelength') }),
   z.object({ type: z.literal('territory') }),
   z.object({ type: z.literal('tennis') }),
+  z.object({ type: z.literal('baby-photos') }),
 ])
 
 const participantIdSchema = z.string().min(1).max(80)
 const shortText = z.string().trim().min(1).max(ANSWER_MAX_LENGTH)
+
+const photoDataUrl = z
+  .string()
+  .max(PHOTO_MAX_DATA_URL_LENGTH, 'That photo is too large')
+  .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/, 'Not a valid image')
 
 const inputAxis = z.union([z.literal(-1), z.literal(0), z.literal(1)])
 
@@ -144,4 +151,9 @@ export const activityActionSchema = z.discriminatedUnion('kind', [
     y: z.number().min(0).max(TENNIS.COURT_HEIGHT),
   }),
   z.object({ kind: z.literal('tennis/restart') }),
+  z.object({ kind: z.literal('baby-photos/submit'), photo: photoDataUrl }),
+  z.object({ kind: z.literal('baby-photos/start') }),
+  z.object({ kind: z.literal('baby-photos/vote'), suspectId: participantIdSchema }),
+  z.object({ kind: z.literal('baby-photos/reveal') }),
+  z.object({ kind: z.literal('baby-photos/next') }),
 ])

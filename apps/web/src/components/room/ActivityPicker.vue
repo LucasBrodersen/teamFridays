@@ -103,6 +103,21 @@ const revealWho = ref(true)
       </UiCard>
 
       <UiCard class="option">
+        <h3 class="name">Who's That Baby? 👶</h3>
+        <div class="fit">
+          <UiBadge>👥 {{ ACTIVITY_PLAYER_GUIDE['baby-photos'].label }}</UiBadge>
+          <span v-if="fitNote('baby-photos')" class="fit-note">{{ fitNote('baby-photos') }}</span>
+        </div>
+        <p class="desc">
+          Everyone uploads a childhood photo; the team guesses who grew up to be whom. Ends with
+          the full album.
+        </p>
+        <div class="actions single">
+          <UiButton @click="room.startActivity({ type: 'baby-photos' })">Start</UiButton>
+        </div>
+      </UiCard>
+
+      <UiCard class="option">
         <h3 class="name">Herd Mentality</h3>
         <div class="fit">
           <UiBadge>👥 {{ ACTIVITY_PLAYER_GUIDE['herd'].label }}</UiBadge>

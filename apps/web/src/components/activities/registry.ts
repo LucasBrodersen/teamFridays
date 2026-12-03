@@ -1,5 +1,6 @@
 import type { Component } from 'vue'
 import type { ActivityType } from '@team-fridays/shared'
+import BabyPhotosPanel from './BabyPhotosPanel.vue'
 import CaptionPanel from './CaptionPanel.vue'
 import HerdPanel from './HerdPanel.vue'
 import HowManyPanel from './HowManyPanel.vue'
@@ -28,4 +29,5 @@ export const activityPanels: Record<ActivityType, Component> = {
   wavelength: WavelengthPanel,
   territory: TerritoryPanel,
   tennis: TennisPanel,
+  'baby-photos': BabyPhotosPanel,
 }

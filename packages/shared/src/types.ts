@@ -32,6 +32,7 @@ export type ActivityType =
   | 'wavelength'
   | 'territory'
   | 'tennis'
+  | 'baby-photos'
 
 // ---------- Activity configs (sent by the host on activity:start) ----------
 
@@ -78,6 +79,9 @@ export interface TerritoryConfig {
 export interface TennisConfig {
   type: 'tennis'
 }
+export interface BabyPhotosConfig {
+  type: 'baby-photos'
+}
 
 export type ActivityConfig =
   | IcebreakerConfig
@@ -92,6 +96,7 @@ export type ActivityConfig =
   | WavelengthConfig
   | TerritoryConfig
   | TennisConfig
+  | BabyPhotosConfig
 
 // ---------- Activity actions (participant/host interactions) ----------
 
@@ -153,6 +158,11 @@ export type ActivityAction =
   | { kind: 'tennis/move'; dx: -1 | 0 | 1; dy: -1 | 0 | 1 }
   | { kind: 'tennis/hit'; x: number; y: number }
   | { kind: 'tennis/restart' }
+  | { kind: 'baby-photos/submit'; photo: string }
+  | { kind: 'baby-photos/start' }
+  | { kind: 'baby-photos/vote'; suspectId: string }
+  | { kind: 'baby-photos/reveal' }
+  | { kind: 'baby-photos/next' }
 
 // ---------- Per-participant activity views ----------
 // These are computed on the server per viewer. Hidden information (unrevealed
@@ -408,6 +418,33 @@ export interface TennisView {
   winner: SnowfightTeam | null
 }
 
+export interface BabyPhotosView {
+  type: 'baby-photos'
+  phase: 'collecting' | 'guessing' | 'revealed' | 'results'
+  submittedIds: string[]
+  /** Your own upload, echoed back for the preview; never anyone else's. */
+  yourPhoto: string | null
+  round: {
+    number: number
+    total: number
+    /** The photo on display (data URL) — its owner stays hidden until the reveal. */
+    photo: string
+    /** Who to suspect: every active participant, shuffled. */
+    options: string[]
+    youAreOwner: boolean
+    votedIds: string[]
+    yourVote: string | null
+    reveal: {
+      ownerId: string
+      votes: { voterId: string; suspectId: string }[]
+      correctIds: string[]
+    } | null
+  } | null
+  scores: { participantId: string; score: number }[]
+  /** The full album, only once the game is over. */
+  gallery: { participantId: string; photo: string }[] | null
+}
+
 export type ActivityView =
   | IcebreakerView
   | ThisOrThatView
@@ -421,3 +458,4 @@ export type ActivityView =
   | WavelengthView
   | TerritoryView
   | TennisView
+  | BabyPhotosView
